@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игры по словарю English for IT Students</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --success: #4ade80;
+    --error: #f87171;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a5f, #0f172a);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 1.6rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.3rem;
+  }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-bottom: 1.8rem;
+  }
+  .nav button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .nav button:hover, .nav button.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Topic filter */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.2rem;
+    justify-content: center;
+  }
+  .filters button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .filters button.active, .filters button:hover {
+    background: var(--accent2);
+    color: #0f172a;
+    border-color: var(--accent2);
+  }
+
+  /* Card styles */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    text-align: center;
+    max-width: 520px;
+    margin: 0 auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .card .en {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+  }
+  .card .ru {
+    font-size: 1.25rem;
+    color: var(--text);
+    min-height: 2rem;
+  }
+  .card .topic-tag {
+    display: inline-block;
+    background: #334155;
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.7rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    padding: 0.7rem 1.4rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  button.secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.7rem 1.4rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Quiz options */
+  .options {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+  .options button {
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 1rem;
+    transition: 0.15s;
+  }
+  .options button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #243447;
+  }
+  .options button.correct {
+    background: #14532d;
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .options button.wrong {
+    background: #450a0a;
+    border-color: var(--error);
+    color: var(--error);
+  }
+  .options button:disabled { cursor: default; }
+
+  /* Matching game */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  @media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col { display: flex; flex-direction: column; gap: 0.5rem; }
+  .match-item {
+    background: var(--card);
+    border: 2px solid var(--border);
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+    user-select: none;
+  }
+  .match-item.selected { border-color: var(--accent); background: #1e3a5f; }
+  .match-item.matched { opacity: 0.35; pointer-events: none; border-color: var(--success); }
+  .match-item.wrong-temp { border-color: var(--error); animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Stats */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .stats span { color: var(--text); font-weight: 600; }
+
+  /* Progress bar */
+  .progress {
+    height: 6px;
+    background: #334155;
+    border-radius: 3px;
+    margin: 1rem auto 0;
+    max-width: 400px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  /* Typing input */
+  input[type="text"] {
+    width: 100%;
+    max-width: 320px;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    color: var(--text);
+    font-size: 1.1rem;
+    text-align: center;
+    margin: 0.8rem auto;
+    display: block;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); }
+
+  .feedback {
+    margin-top: 0.8rem;
+    font-size: 1rem;
+    min-height: 1.5rem;
+  }
+  .feedback.ok { color: var(--success); }
+  .feedback.bad { color: var(--error); }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .score-big {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 1rem 0;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Игры по словарю English for IT Students</h1>
+  <p>Темы 1–11, 13–14 · В. Б. Холопов, 2017</p>
+</header>
+
+<div class="container">
+  <div class="nav">
+    <button class="active" data-screen="flashcards">Карточки</button>
+    <button data-screen="quiz">Квиз</button>
+    <button data-screen="typing">Напиши перевод</button>
+    <button data-screen="match">Найди пару</button>
+    <button data-screen="reverse">Русский → English</button>
+  </div>
+
+  <div class="filters" id="topicFilters"></div>
+
+  <!-- FLASHCARDS -->
+  <div class="screen active" id="flashcards">
+    <div class="card">
+      <div class="topic-tag" id="fcTopic"></div>
+      <div class="en" id="fcEn"></div>
+      <div class="ru" id="fcRu" style="opacity:0; transition: opacity 0.25s;"></div>
+      <div class="btn-row">
+        <button class="secondary" id="fcShow">Показать перевод</button>
+        <button class="primary" id="fcNext">Следующая →</button>
+      </div>
+    </div>
+    <div class="stats">
+      Карточка: <span id="fcCounter">1</span> / <span id="fcTotal">0</span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="quiz">
+    <div class="card">
+      <div class="topic-tag" id="qzTopic"></div>
+      <div class="en" id="qzEn"></div>
+      <div class="options" id="qzOptions"></div>
+      <div class="feedback" id="qzFeedback"></div>
+      <div class="btn-row" style="margin-top:1.2rem;">
+        <button class="primary" id="qzNext" style="display:none;">Следующий вопрос →</button>
+      </div>
+    </div>
+    <div class="stats">
+      Правильно: <span id="qzScore">0</span> · Вопрос: <span id="qzCounter">1</span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="qzProgress"></div></div>
+  </div>
+
+  <!-- TYPING -->
+  <div class="screen" id="typing">
+    <div class="card">
+      <div class="topic-tag" id="tpTopic"></div>
+      <div class="en" id="tpEn"></div>
+      <input type="text" id="tpInput" placeholder="Напиши русский перевод..." autocomplete="off">
+      <div class="feedback" id="tpFeedback"></div>
+      <div class="btn-row">
+        <button class="primary" id="tpCheck">Проверить</button>
+        <button class="secondary" id="tpSkip">Пропустить</button>
+      </div>
+    </div>
+    <div class="stats">
+      Правильно: <span id="tpScore">0</span> · Всего: <span id="tpTotal">0</span>
+    </div>
+  </div>
+
+  <!-- MATCHING -->
+  <div class="screen" id="match">
+    <div class="stats" style="margin-bottom:1rem;">
+      Найдено пар: <span id="mtFound">0</span> / <span id="mtTotal">8</span>
+      · Ошибки: <span id="mtErrors">0</span>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="mtEn"></div>
+      <div class="match-col" id="mtRu"></div>
+    </div>
+    <div class="btn-row" style="margin-top:1.5rem;">
+      <button class="primary" id="mtNew">Новый набор</button>
+    </div>
+  </div>
+
+  <!-- REVERSE (RU → EN) -->
+  <div class="screen" id="reverse">
+    <div class="card">
+      <div class="topic-tag" id="rvTopic"></div>
+      <div class="ru" id="rvRu" style="font-size:1.5rem; margin-bottom:0.5rem;"></div>
+      <div class="options" id="rvOptions"></div>
+      <div class="feedback" id="rvFeedback"></div>
+      <div class="btn-row" style="margin-top:1.2rem;">
+        <button class="primary" id="rvNext" style="display:none;">Следующий →</button>
+      </div>
+    </div>
+    <div class="stats">
+      Правильно: <span id="rvScore">0</span> · Вопрос: <span id="rvCounter">1</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Составлено по материалам учебного пособия «Английский язык для студентов IT-специальностей» · В. Б. Холопов, 2017
+</footer>
+
+<script>
+// ===================== VOCABULARY DATA =====================
+const VOCAB = [
+  // Tema 1. COMPUTER AGE
+  {en:"skill", ru:"навык, умение", topic:"1. Computer Age"},
+  {en:"literacy", ru:"грамотность", topic:"1. Computer Age"},
+  {en:"literate", ru:"грамотный", topic:"1. Computer Age"},
+  {en:"illiteracy", ru:"неграмотность", topic:"1. Computer Age"},
+  {en:"illiterate", ru:"неграмотный", topic:"1. Computer Age"},
+  {en:"data", ru:"данные", topic:"1. Computer Age"},
+  {en:"computer basics", ru:"основы работы с компьютером", topic:"1. Computer Age"},
+  {en:"to require", ru:"требовать", topic:"1. Computer Age"},
+  {en:"level", ru:"уровень", topic:"1. Computer Age"},
+  {en:"crucial", ru:"решающий, крайне важный", topic:"1. Computer Age"},
+  {en:"to succeed", ru:"добиться успеха", topic:"1. Computer Age"},
+  {en:"to surf the web", ru:"серфить в интернете, «бродить» по сети", topic:"1. Computer Age"},
+  {en:"computers are used everywhere", ru:"компьютеры используются повсюду", topic:"1. Computer Age"},
+  {en:"to store information", ru:"хранить информацию", topic:"1. Computer Age"},
+  {en:"software", ru:"программное обеспечение", topic:"1. Computer Age"},
+  {en:"network", ru:"сеть", topic:"1. Computer Age"},
+  {en:"to increase computer skills", ru:"повышать компьютерные навыки", topic:"1. Computer Age"},
+  {en:"the best way to", ru:"лучший способ", topic:"1. Computer Age"},
+  {en:"to master", ru:"овладеть, освоить", topic:"1. Computer Age"},
+  {en:"application", ru:"приложение, применение", topic:"1. Computer Age"},
+  {en:"benefit", ru:"польза, преимущество", topic:"1. Computer Age"},
+  {en:"to mute sound", ru:"отключить звук", topic:"1. Computer Age"},
+  {en:"to turn on / off", ru:"включить / выключить", topic:"1. Computer Age"},
+  {en:"to appear", ru:"появляться", topic:"1. Computer Age"},
+  {en:"to click a button", ru:"нажать кнопку", topic:"1. Computer Age"},
+  {en:"to double-click", ru:"дважды щёлкнуть", topic:"1. Computer Age"},
+  {en:"to cut and paste", ru:"вырезать и вставить", topic:"1. Computer Age"},
+  {en:"to take a screenshot", ru:"сделать снимок экрана", topic:"1. Computer Age"},
+  {en:"to undo the last action", ru:"отменить последнее действие", topic:"1. Computer Age"},
+  {en:"to bold the text", ru:"выделить текст жирным", topic:"1. Computer Age"},
+  {en:"screensaver", ru:"заставка (скринсейвер)", topic:"1. Computer Age"},
+  {en:"to remain idle for a while", ru:"некоторое время простаивать", topic:"1. Computer Age"},
+  {en:"space", ru:"пробел, пространство", topic:"1. Computer Age"},
+  {en:"allowed", ru:"разрешено", topic:"1. Computer Age"},
+  {en:"to create a folder", ru:"создать папку", topic:"1. Computer Age"},
+  {en:"to save as", ru:"сохранить как", topic:"1. Computer Age"},
+  {en:"programming language", ru:"язык программирования", topic:"1. Computer Age"},
+  {en:"to freeze", ru:"зависать", topic:"1. Computer Age"},
+  {en:"to crash", ru:"«падать», аварийно завершаться", topic:"1. Computer Age"},
+  {en:"for lack of", ru:"из-за отсутствия", topic:"1. Computer Age"},
+  {en:"to embed", ru:"встраивать, внедрять", topic:"1. Computer Age"},
+  {en:"to have impact on", ru:"оказывать влияние на", topic:"1. Computer Age"},
+  {en:"to process data", ru:"обрабатывать данные", topic:"1. Computer Age"},
+  {en:"processing", ru:"обработка", topic:"1. Computer Age"},
+  {en:"to survive", ru:"выжить", topic:"1. Computer Age"},
+  {en:"to get a well-paid job", ru:"получить хорошо оплачиваемую работу", topic:"1. Computer Age"},
+  {en:"thanks to", ru:"благодаря", topic:"1. Computer Age"},
+  {en:"«at» sign (@)", ru:"знак «собака»", topic:"1. Computer Age"},
+  {en:"to improve our life", ru:"улучшать нашу жизнь", topic:"1. Computer Age"},
+  {en:"digital", ru:"цифровой", topic:"1. Computer Age"},
+  {en:"appropriate", ru:"подходящий, соответствующий", topic:"1. Computer Age"},
+  {en:"to allow", ru:"позволять", topic:"1. Computer Age"},
+  {en:"to invent", ru:"изобретать", topic:"1. Computer Age"},
+  {en:"keyboard", ru:"клавиатура", topic:"1. Computer Age"},
+  {en:"to share information", ru:"делиться информацией", topic:"1. Computer Age"},
+  {en:"to socialize", ru:"общаться", topic:"1. Computer Age"},
+  {en:"to make life easier", ru:"облегчать жизнь", topic:"1. Computer Age"},
+  {en:"furthermore / moreover", ru:"кроме того", topic:"1. Computer Age"},
+  {en:"to depend on", ru:"зависеть от", topic:"1. Computer Age"},
+  {en:"to be addicted to", ru:"быть зависимым от", topic:"1. Computer Age"},
+  {en:"to set up an email account", ru:"создать учётную запись электронной почты", topic:"1. Computer Age"},
+  {en:"to be useless at smth", ru:"плохо уметь что-либо", topic:"1. Computer Age"},
+  {en:"to be good at smth", ru:"хорошо уметь что-либо", topic:"1. Computer Age"},
+  {en:"to go online", ru:"выйти в интернет", topic:"1. Computer Age"},
+  {en:"equipment", ru:"оборудование", topic:"1. Computer Age"},
+  {en:"to type", ru:"печатать", topic:"1. Computer Age"},
+  {en:"to fix problems", ru:"устранять проблемы", topic:"1. Computer Age"},
+  {en:"to make back-up copies", ru:"делать резервные копии", topic:"1. Computer Age"},
+  {en:"to operate", ru:"работать, управлять", topic:"1. Computer Age"},
+  {en:"cutting edge technologies", ru:"передовые технологии", topic:"1. Computer Age"},
+  {en:"perhaps / probably", ru:"возможно / вероятно", topic:"1. Computer Age"},
+  {en:"to rely on", ru:"полагаться на", topic:"1. Computer Age"},
+  {en:"recycle bin", ru:"корзина", topic:"1. Computer Age"},
+  {en:"storage device", ru:"устройство хранения", topic:"1. Computer Age"},
+  {en:"to access the Internet", ru:"получить доступ к интернету", topic:"1. Computer Age"},
+  {en:"to switch on / off", ru:"включить / выключить", topic:"1. Computer Age"},
+  {en:"to click on an icon", ru:"щёлкнуть по значку", topic:"1. Computer Age"},
+  {en:"to install", ru:"устанавливать", topic:"1. Computer Age"},
+  {en:"to edit", ru:"редактировать", topic:"1. Computer Age"},
+  {en:"to plug", ru:"подключать (штекер)", topic:"1. Computer Age"},
+  {en:"to connect to the Internet", ru:"подключиться к интернету", topic:"1. Computer Age"},
+  {en:"to download", ru:"скачивать", topic:"1. Computer Age"},
+  {en:"to get through", ru:"справиться, пройти", topic:"1. Computer Age"},
+
+  // Tema 2. HUMANS AGAINST COMPUTERS
+  {en:"to abuse technologies", ru:"злоупотреблять технологиями", topic:"2. Humans vs Computers"},
+  {en:"to be dependent on smth", ru:"зависеть от чего-либо", topic:"2. Humans vs Computers"},
+  {en:"to follow smb on Twitter", ru:"подписаться на кого-то в Twitter", topic:"2. Humans vs Computers"},
+  {en:"to check emails", ru:"проверять электронную почту", topic:"2. Humans vs Computers"},
+  {en:"the more … the more", ru:"чем … тем …", topic:"2. Humans vs Computers"},
+  {en:"worthy of", ru:"достойный", topic:"2. Humans vs Computers"},
+  {en:"up-to-date", ru:"современный, актуальный", topic:"2. Humans vs Computers"},
+  {en:"maintenance", ru:"обслуживание, техническое обслуживание", topic:"2. Humans vs Computers"},
+  {en:"to repair", ru:"ремонтировать", topic:"2. Humans vs Computers"},
+  {en:"to afford", ru:"позволять себе", topic:"2. Humans vs Computers"},
+  {en:"to change the way we live", ru:"изменить наш образ жизни", topic:"2. Humans vs Computers"},
+  {en:"though", ru:"хотя", topic:"2. Humans vs Computers"},
+  {en:"to replace", ru:"заменять", topic:"2. Humans vs Computers"},
+  {en:"to refuse", ru:"отказываться", topic:"2. Humans vs Computers"},
+  {en:"to own", ru:"владеть", topic:"2. Humans vs Computers"},
+  {en:"to affect privacy", ru:"влиять на конфиденциальность", topic:"2. Humans vs Computers"},
+  {en:"loss of privacy", ru:"потеря конфиденциальности", topic:"2. Humans vs Computers"},
+  {en:"disadvantage", ru:"недостаток", topic:"2. Humans vs Computers"},
+  {en:"health issues", ru:"проблемы со здоровьем", topic:"2. Humans vs Computers"},
+  {en:"to suffer from back problems", ru:"страдать от проблем со спиной", topic:"2. Humans vs Computers"},
+  {en:"eyestrain", ru:"напряжение глаз", topic:"2. Humans vs Computers"},
+  {en:"to ban", ru:"запрещать", topic:"2. Humans vs Computers"},
+  {en:"the way it used to", ru:"так, как было раньше", topic:"2. Humans vs Computers"},
+  {en:"awkward posture", ru:"неудобная поза", topic:"2. Humans vs Computers"},
+  {en:"repetitive strain injury (RSI)", ru:"травма от повторяющихся нагрузок", topic:"2. Humans vs Computers"},
+  {en:"to position the computer properly", ru:"правильно расположить компьютер", topic:"2. Humans vs Computers"},
+  {en:"to avoid backache", ru:"избежать боли в спине", topic:"2. Humans vs Computers"},
+  {en:"to adjust", ru:"регулировать", topic:"2. Humans vs Computers"},
+  {en:"adjustable chair", ru:"регулируемое кресло", topic:"2. Humans vs Computers"},
+  {en:"to support", ru:"поддерживать", topic:"2. Humans vs Computers"},
+  {en:"to change height and angle", ru:"изменять высоту и угол", topic:"2. Humans vs Computers"},
+  {en:"at the eye level", ru:"на уровне глаз", topic:"2. Humans vs Computers"},
+  {en:"anti-glare screen (glasses)", ru:"антибликовый экран (очки)", topic:"2. Humans vs Computers"},
+  {en:"to cause", ru:"вызывать", topic:"2. Humans vs Computers"},
+  {en:"to give your eyes a rest", ru:"дать глазам отдых", topic:"2. Humans vs Computers"},
+  {en:"fuzzy image", ru:"размытое изображение", topic:"2. Humans vs Computers"},
+  {en:"sharp image", ru:"чёткое изображение", topic:"2. Humans vs Computers"},
+  {en:"to look away from the monitor from time to time", ru:"время от времени отводить взгляд от монитора", topic:"2. Humans vs Computers"},
+  {en:"to rest regularly", ru:"регулярно отдыхать", topic:"2. Humans vs Computers"},
+
+  // Tema 3. COMPUTER BASICS
+  {en:"laptop", ru:"ноутбук", topic:"3. Computer Basics"},
+  {en:"mainframe", ru:"мэйнфрейм", topic:"3. Computer Basics"},
+  {en:"powerful", ru:"мощный", topic:"3. Computer Basics"},
+  {en:"tablet PC", ru:"планшетный компьютер", topic:"3. Computer Basics"},
+  {en:"wearable", ru:"носимый (гаджет)", topic:"3. Computer Basics"},
+  {en:"portable", ru:"портативный", topic:"3. Computer Basics"},
+  {en:"touchpad", ru:"тачпад", topic:"3. Computer Basics"},
+  {en:"lightweight", ru:"лёгкий", topic:"3. Computer Basics"},
+  {en:"detached keyboard", ru:"съёмная клавиатура", topic:"3. Computer Basics"},
+  {en:"memory", ru:"память", topic:"3. Computer Basics"},
+  {en:"to consist of", ru:"состоять из", topic:"3. Computer Basics"},
+  {en:"to provide", ru:"обеспечивать", topic:"3. Computer Basics"},
+  {en:"to include", ru:"включать", topic:"3. Computer Basics"},
+  {en:"storage", ru:"хранилище, память", topic:"3. Computer Basics"},
+  {en:"to store", ru:"хранить", topic:"3. Computer Basics"},
+  {en:"by means of", ru:"посредством", topic:"3. Computer Basics"},
+  {en:"to turn on instantly", ru:"мгновенно включаться", topic:"3. Computer Basics"},
+  {en:"though / however", ru:"хотя / однако", topic:"3. Computer Basics"},
+  {en:"memory capacity", ru:"объём памяти", topic:"3. Computer Basics"},
+  {en:"interfaced with", ru:"сопряжённый с", topic:"3. Computer Basics"},
+  {en:"heavy", ru:"тяжёлый", topic:"3. Computer Basics"},
+  {en:"to run on batteries", ru:"работать от батареек", topic:"3. Computer Basics"},
+  {en:"performant", ru:"производительный", topic:"3. Computer Basics"},
+  {en:"weak in performance", ru:"слабый по производительности", topic:"3. Computer Basics"},
+  {en:"peripherals", ru:"периферийные устройства", topic:"3. Computer Basics"},
+  {en:"unlike", ru:"в отличие от", topic:"3. Computer Basics"},
+  {en:"low (high) resolution", ru:"низкое (высокое) разрешение", topic:"3. Computer Basics"},
+  {en:"to consume more (less) power", ru:"потреблять больше (меньше) энергии", topic:"3. Computer Basics"},
+  {en:"power consumption is too high", ru:"энергопотребление слишком высокое", topic:"3. Computer Basics"},
+  {en:"to take up room", ru:"занимать место", topic:"3. Computer Basics"},
+  {en:"obsolete", ru:"устаревший", topic:"3. Computer Basics"},
+  {en:"feature", ru:"особенность, функция", topic:"3. Computer Basics"},
+  {en:"settings", ru:"настройки", topic:"3. Computer Basics"},
+  {en:"compared to smth", ru:"по сравнению с", topic:"3. Computer Basics"},
+  {en:"refresh rate", ru:"частота обновления", topic:"3. Computer Basics"},
+  {en:"to start up the computer", ru:"запускать компьютер", topic:"3. Computer Basics"},
+  {en:"built-in", ru:"встроенный", topic:"3. Computer Basics"},
+  {en:"to prevent", ru:"предотвращать", topic:"3. Computer Basics"},
+  {en:"to fix", ru:"исправлять", topic:"3. Computer Basics"},
+  {en:"solution", ru:"решение", topic:"3. Computer Basics"},
+
+  // Tema 4. HARDWARE. INPUT/OUTPUT DEVICES
+  {en:"to plug", ru:"подключать", topic:"4. Hardware I/O"},
+  {en:"to pull out a plug", ru:"вытащить штекер", topic:"4. Hardware I/O"},
+  {en:"to unplug", ru:"отключать от сети", topic:"4. Hardware I/O"},
+  {en:"socket", ru:"розетка", topic:"4. Hardware I/O"},
+  {en:"to click", ru:"щёлкать", topic:"4. Hardware I/O"},
+  {en:"to dial", ru:"набирать номер", topic:"4. Hardware I/O"},
+  {en:"to press a button", ru:"нажимать кнопку", topic:"4. Hardware I/O"},
+  {en:"to run out of smth", ru:"закончиться (о чём-либо)", topic:"4. Hardware I/O"},
+  {en:"to insert", ru:"вставлять", topic:"4. Hardware I/O"},
+  {en:"the battery is flat (dead)", ru:"батарея разряжена", topic:"4. Hardware I/O"},
+  {en:"to hit a key", ru:"нажать клавишу", topic:"4. Hardware I/O"},
+  {en:"wire", ru:"провод", topic:"4. Hardware I/O"},
+  {en:"cable", ru:"кабель", topic:"4. Hardware I/O"},
+  {en:"floppy disk", ru:"дискета", topic:"4. Hardware I/O"},
+  {en:"via", ru:"через", topic:"4. Hardware I/O"},
+  {en:"loudspeakers", ru:"динамики", topic:"4. Hardware I/O"},
+  {en:"mobile phone charger", ru:"зарядное устройство для телефона", topic:"4. Hardware I/O"},
+  {en:"card reader", ru:"кардридер", topic:"4. Hardware I/O"},
+  {en:"to scroll up / down", ru:"прокручивать вверх / вниз", topic:"4. Hardware I/O"},
+  {en:"scroll wheel", ru:"колёсико прокрутки", topic:"4. Hardware I/O"},
+  {en:"pointer", ru:"указатель", topic:"4. Hardware I/O"},
+  {en:"to hold down", ru:"удерживать", topic:"4. Hardware I/O"},
+  {en:"resolution", ru:"разрешение", topic:"4. Hardware I/O"},
+  {en:"to provide high quality output", ru:"обеспечивать высококачественный вывод", topic:"4. Hardware I/O"},
+
+  // Tema 5. STORAGE DEVICES
+  {en:"flash drive", ru:"флеш-накопитель", topic:"5. Storage Devices"},
+  {en:"stick memory", ru:"флеш-память (флешка)", topic:"5. Storage Devices"},
+  {en:"free space", ru:"свободное место", topic:"5. Storage Devices"},
+  {en:"capacity", ru:"ёмкость, объём", topic:"5. Storage Devices"},
+  {en:"hard drive", ru:"жёсткий диск", topic:"5. Storage Devices"},
+  {en:"external", ru:"внешний", topic:"5. Storage Devices"},
+  {en:"to back up data", ru:"делать резервную копию данных", topic:"5. Storage Devices"},
+  {en:"to defragment", ru:"дефрагментировать", topic:"5. Storage Devices"},
+  {en:"to make a copy of a CD", ru:"сделать копию компакт-диска", topic:"5. Storage Devices"},
+  {en:"portable hard drive", ru:"портативный жёсткий диск", topic:"5. Storage Devices"},
+  {en:"to format", ru:"форматировать", topic:"5. Storage Devices"},
+  {en:"blank disc", ru:"чистый диск", topic:"5. Storage Devices"},
+  {en:"burner", ru:"устройство записи (дисков)", topic:"5. Storage Devices"},
+  {en:"beam", ru:"луч", topic:"5. Storage Devices"},
+  {en:"unless", ru:"если только не", topic:"5. Storage Devices"},
+  {en:"to erase", ru:"стирать", topic:"5. Storage Devices"},
+  {en:"to spin", ru:"вращаться", topic:"5. Storage Devices"},
+  {en:"shock-resistant", ru:"ударопрочный", topic:"5. Storage Devices"},
+  {en:"data loss", ru:"потеря данных", topic:"5. Storage Devices"},
+  {en:"to ensure", ru:"обеспечивать", topic:"5. Storage Devices"},
+  {en:"to damage", ru:"повреждать", topic:"5. Storage Devices"},
+  {en:"to protect", ru:"защищать", topic:"5. Storage Devices"},
+  {en:"to hold", ru:"вмещать", topic:"5. Storage Devices"},
+  {en:"to record", ru:"записывать", topic:"5. Storage Devices"},
+  {en:"several", ru:"несколько", topic:"5. Storage Devices"},
+  {en:"performance", ru:"производительность", topic:"5. Storage Devices"},
+  {en:"non-volatile", ru:"энергонезависимый", topic:"5. Storage Devices"},
+
+  // Tema 6. INSIDE A COMPUTER
+  {en:"to upgrade", ru:"модернизировать, обновлять", topic:"6. Inside a Computer"},
+  {en:"part", ru:"деталь, часть", topic:"6. Inside a Computer"},
+  {en:"to be connected with each other", ru:"быть соединёнными друг с другом", topic:"6. Inside a Computer"},
+  {en:"motherboard", ru:"материнская плата", topic:"6. Inside a Computer"},
+  {en:"fan", ru:"вентилятор", topic:"6. Inside a Computer"},
+  {en:"to cool", ru:"охлаждать", topic:"6. Inside a Computer"},
+  {en:"to overheat", ru:"перегреваться", topic:"6. Inside a Computer"},
+  {en:"to disconnect", ru:"отключать", topic:"6. Inside a Computer"},
+  {en:"PSU (power supply unit)", ru:"блок питания", topic:"6. Inside a Computer"},
+  {en:"to be powered", ru:"питаться (энергией)", topic:"6. Inside a Computer"},
+  {en:"mains electricity", ru:"сеть (электрическая)", topic:"6. Inside a Computer"},
+  {en:"to troubleshoot", ru:"устранять неисправности", topic:"6. Inside a Computer"},
+  {en:"troubleshooting", ru:"устранение неисправностей", topic:"6. Inside a Computer"},
+  {en:"CPU", ru:"центральный процессор", topic:"6. Inside a Computer"},
+  {en:"connector", ru:"разъём, соединитель", topic:"6. Inside a Computer"},
+  {en:"to be located", ru:"располагаться", topic:"6. Inside a Computer"},
+  {en:"to carry out", ru:"выполнять", topic:"6. Inside a Computer"},
+
+  // Tema 7. SOFTWARE
+  {en:"operating system (OS)", ru:"операционная система", topic:"7. Software"},
+  {en:"application", ru:"приложение", topic:"7. Software"},
+  {en:"graphical user interface (GUI)", ru:"графический интерфейс пользователя", topic:"7. Software"},
+  {en:"to launch a program", ru:"запускать программу", topic:"7. Software"},
+  {en:"icon", ru:"значок", topic:"7. Software"},
+  {en:"folder", ru:"папка", topic:"7. Software"},
+  {en:"user-friendly", ru:"удобный для пользователя", topic:"7. Software"},
+  {en:"word processor", ru:"текстовый процессор", topic:"7. Software"},
+  {en:"clipboard", ru:"буфер обмена", topic:"7. Software"},
+  {en:"drop-down menu", ru:"выпадающее меню", topic:"7. Software"},
+  {en:"menu bar", ru:"строка меню", topic:"7. Software"},
+  {en:"to highlight", ru:"выделять", topic:"7. Software"},
+  {en:"font", ru:"шрифт", topic:"7. Software"},
+  {en:"lay-out", ru:"макет, расположение", topic:"7. Software"},
+  {en:"single spaced", ru:"одинарный интервал", topic:"7. Software"},
+  {en:"double spaced", ru:"двойной интервал", topic:"7. Software"},
+  {en:"one-and-half spaced", ru:"полуторный интервал", topic:"7. Software"},
+  {en:"to debug", ru:"отлаживать", topic:"7. Software"},
+  {en:"bug", ru:"ошибка, «баг»", topic:"7. Software"},
+  {en:"toolbar", ru:"панель инструментов", topic:"7. Software"},
+  {en:"row", ru:"строка", topic:"7. Software"},
+  {en:"column", ru:"столбец", topic:"7. Software"},
+  {en:"spreadsheet", ru:"электронная таблица", topic:"7. Software"},
+  {en:"value", ru:"значение", topic:"7. Software"},
+  {en:"cell", ru:"ячейка", topic:"7. Software"},
+  {en:"the computer is on standby", ru:"компьютер находится в режиме ожидания", topic:"7. Software"},
+
+  // Tema 8. TROUBLESHOOTING
+  {en:"error message", ru:"сообщение об ошибке", topic:"8. Troubleshooting"},
+  {en:"to have trouble with", ru:"иметь проблемы с", topic:"8. Troubleshooting"},
+  {en:"to check", ru:"проверять", topic:"8. Troubleshooting"},
+  {en:"to flicker", ru:"мерцать", topic:"8. Troubleshooting"},
+  {en:"to fail", ru:"выходить из строя", topic:"8. Troubleshooting"},
+  {en:"corrupted", ru:"повреждённый", topic:"8. Troubleshooting"},
+  {en:"to run very slowly", ru:"работать очень медленно", topic:"8. Troubleshooting"},
+  {en:"to behave strangely", ru:"вести себя странно", topic:"8. Troubleshooting"},
+  {en:"to reboot", ru:"перезагружать", topic:"8. Troubleshooting"},
+  {en:"the computer is frozen", ru:"компьютер завис", topic:"8. Troubleshooting"},
+  {en:"to restart", ru:"перезапускать", topic:"8. Troubleshooting"},
+  {en:"to reinstall", ru:"переустанавливать", topic:"8. Troubleshooting"},
+  {en:"to sort out", ru:"разбираться, устранять", topic:"8. Troubleshooting"},
+  {en:"to keep freezing", ru:"постоянно зависать", topic:"8. Troubleshooting"},
+  {en:"to stop responding", ru:"перестать отвечать", topic:"8. Troubleshooting"},
+  {en:"to be overheating", ru:"перегреваться", topic:"8. Troubleshooting"},
+  {en:"issue", ru:"проблема, вопрос", topic:"8. Troubleshooting"},
+  {en:"to persist", ru:"сохраняться", topic:"8. Troubleshooting"},
+  {en:"to try", ru:"пытаться", topic:"8. Troubleshooting"},
+  {en:"blank", ru:"пустой, чёрный (экран)", topic:"8. Troubleshooting"},
+  {en:"to avoid", ru:"избегать", topic:"8. Troubleshooting"},
+  {en:"not to keep the computer on", ru:"не оставлять компьютер включённым", topic:"8. Troubleshooting"},
+  {en:"to hang (up)", ru:"зависать", topic:"8. Troubleshooting"},
+  {en:"to keep hanging on startup", ru:"постоянно зависать при запуске", topic:"8. Troubleshooting"},
+
+  // Tema 9. INTERNET AND EMAIL
+  {en:"to download", ru:"скачивать", topic:"9. Internet & Email"},
+  {en:"to upload", ru:"загружать (на сервер)", topic:"9. Internet & Email"},
+  {en:"link", ru:"ссылка", topic:"9. Internet & Email"},
+  {en:"ISP", ru:"интернет-провайдер", topic:"9. Internet & Email"},
+  {en:"to connect", ru:"подключать(ся)", topic:"9. Internet & Email"},
+  {en:"dial-up", ru:"коммутируемое (соединение)", topic:"9. Internet & Email"},
+  {en:"broadband connection", ru:"широкополосное соединение", topic:"9. Internet & Email"},
+  {en:"ADSL", ru:"ADSL (асимметричная цифровая абонентская линия)", topic:"9. Internet & Email"},
+  {en:"wireless connection", ru:"беспроводное соединение", topic:"9. Internet & Email"},
+  {en:"to go online", ru:"выйти в интернет", topic:"9. Internet & Email"},
+  {en:"to surf the web", ru:"серфить в интернете", topic:"9. Internet & Email"},
+  {en:"to access", ru:"получать доступ", topic:"9. Internet & Email"},
+  {en:"router", ru:"маршрутизатор", topic:"9. Internet & Email"},
+  {en:"high-speed connection", ru:"высокоскоростное соединение", topic:"9. Internet & Email"},
+  {en:"up-to-date browser", ru:"современный браузер", topic:"9. Internet & Email"},
+  {en:"to set up a computer", ru:"настроить компьютер", topic:"9. Internet & Email"},
+  {en:"junk email (spam)", ru:"спам", topic:"9. Internet & Email"},
+  {en:"to check one’s email", ru:"проверять свою электронную почту", topic:"9. Internet & Email"},
+  {en:"to interact instantly", ru:"взаимодействовать мгновенно", topic:"9. Internet & Email"},
+
+  // Tema 10. NETIQUETTE
+  {en:"to follow", ru:"следовать", topic:"10. Netiquette"},
+  {en:"proper behaviour", ru:"правильное поведение", topic:"10. Netiquette"},
+  {en:"to behave", ru:"вести себя", topic:"10. Netiquette"},
+  {en:"common sense", ru:"здравый смысл", topic:"10. Netiquette"},
+  {en:"to interact", ru:"взаимодействовать", topic:"10. Netiquette"},
+  {en:"rude", ru:"грубый", topic:"10. Netiquette"},
+  {en:"to insult", ru:"оскорблять", topic:"10. Netiquette"},
+  {en:"cyberspace", ru:"киберпространство", topic:"10. Netiquette"},
+  {en:"to respect", ru:"уважать", topic:"10. Netiquette"},
+  {en:"digital reputation", ru:"цифровая репутация", topic:"10. Netiquette"},
+  {en:"acronym", ru:"аббревиатура, акроним", topic:"10. Netiquette"},
+  {en:"not to annoy smb with FAQ", ru:"не раздражать кого-либо частыми вопросами (FAQ)", topic:"10. Netiquette"},
+  {en:"misunderstanding", ru:"недопонимание", topic:"10. Netiquette"},
+  {en:"to forward", ru:"пересылать", topic:"10. Netiquette"},
+  {en:"huge", ru:"огромный", topic:"10. Netiquette"},
+  {en:"to treat", ru:"относиться (к кому-либо)", topic:"10. Netiquette"},
+
+  // Tema 11. CYBERSECURITY ISSUES
+  {en:"virus", ru:"вирус", topic:"11. Cybersecurity"},
+  {en:"to infect", ru:"заражать", topic:"11. Cybersecurity"},
+  {en:"anti-virus software", ru:"антивирусное программное обеспечение", topic:"11. Cybersecurity"},
+  {en:"to harm", ru:"вредить", topic:"11. Cybersecurity"},
+  {en:"to encrypt", ru:"шифровать", topic:"11. Cybersecurity"},
+  {en:"to destroy", ru:"уничтожать", topic:"11. Cybersecurity"},
+  {en:"to update", ru:"обновлять", topic:"11. Cybersecurity"},
+  {en:"not to give out personal information", ru:"не разглашать личную информацию", topic:"11. Cybersecurity"},
+  {en:"safe", ru:"безопасный", topic:"11. Cybersecurity"},
+  {en:"secure", ru:"защищённый", topic:"11. Cybersecurity"},
+  {en:"dangerous", ru:"опасный", topic:"11. Cybersecurity"},
+  {en:"to blackmail", ru:"шантажировать", topic:"11. Cybersecurity"},
+  {en:"to steal", ru:"красть", topic:"11. Cybersecurity"},
+  {en:"to hijack", ru:"перехватывать, угонять", topic:"11. Cybersecurity"},
+  {en:"malware (malicious software)", ru:"вредоносное ПО (malware)", topic:"11. Cybersecurity"},
+  {en:"spyware", ru:"шпионское ПО", topic:"11. Cybersecurity"},
+  {en:"ransomware", ru:"программа-вымогатель", topic:"11. Cybersecurity"},
+  {en:"worm", ru:"червь", topic:"11. Cybersecurity"},
+  {en:"to care about privacy", ru:"заботиться о конфиденциальности", topic:"11. Cybersecurity"},
+  {en:"privacy", ru:"конфиденциальность, приватность", topic:"11. Cybersecurity"},
+  {en:"to keep smth private", ru:"сохранять что-либо в тайне", topic:"11. Cybersecurity"},
+  {en:"to hide", ru:"скрывать", topic:"11. Cybersecurity"},
+  {en:"to collect data", ru:"собирать данные", topic:"11. Cybersecurity"},
+  {en:"to overwhelm", ru:"перегружать, подавлять", topic:"11. Cybersecurity"},
+  {en:"to take / shut down", ru:"отключать / выключать", topic:"11. Cybersecurity"},
+  {en:"illegal", ru:"незаконный", topic:"11. Cybersecurity"},
+  {en:"identity theft", ru:"кража личности", topic:"11. Cybersecurity"},
+  {en:"phishing", ru:"фишинг", topic:"11. Cybersecurity"},
+  {en:"to corrupt", ru:"портить (данные)", topic:"11. Cybersecurity"},
+  {en:"unauthorized access", ru:"несанкционированный доступ", topic:"11. Cybersecurity"},
+  {en:"to virus-check", ru:"проверять на вирусы", topic:"11. Cybersecurity"},
+  {en:"to switch to smth", ru:"переключаться на что-либо", topic:"11. Cybersecurity"},
+
+  // Tema 13. PROGRAMMING
+  {en:"flowchart", ru:"блок-схема", topic:"13. Programming"},
+  {en:"to debug", ru:"отлаживать", topic:"13. Programming"},
+  {en:"debugging", ru:"отладка", topic:"13. Programming"},
+  {en:"to compile", ru:"компилировать", topic:"13. Programming"},
+  {en:"compiler", ru:"компилятор", topic:"13. Programming"},
+  {en:"machine code", ru:"машинный код", topic:"13. Programming"},
+  {en:"purpose", ru:"цель, назначение", topic:"13. Programming"},
+  {en:"binary code", ru:"двоичный код", topic:"13. Programming"},
+  {en:"high-level", ru:"высокоуровневый", topic:"13. Programming"},
+  {en:"low-level", ru:"низкоуровневый", topic:"13. Programming"},
+  {en:"to detect", ru:"обнаруживать", topic:"13. Programming"},
+  {en:"to solve a problem", ru:"решать проблему", topic:"13. Programming"},
+  {en:"algorithm", ru:"алгоритм", topic:"13. Programming"},
+
+  // Tema 14. FUTURE
+  {en:"robot", ru:"робот", topic:"14. Future"},
+  {en:"to computerise", ru:"компьютеризировать", topic:"14. Future"},
+  {en:"computerised", ru:"компьютеризированный", topic:"14. Future"},
+  {en:"at the moment", ru:"в данный момент", topic:"14. Future"},
+  {en:"to work on", ru:"работать над", topic:"14. Future"},
+  {en:"to predict", ru:"предсказывать", topic:"14. Future"},
+  {en:"prediction", ru:"прогноз, предсказание", topic:"14. Future"},
+  {en:"to foresee", ru:"предвидеть", topic:"14. Future"},
+  {en:"according to", ru:"согласно", topic:"14. Future"},
+  {en:"artificial intelligence", ru:"искусственный интеллект", topic:"14. Future"},
+  {en:"to ruin", ru:"разрушать", topic:"14. Future"},
+  {en:"humanity", ru:"человечество", topic:"14. Future"},
+  {en:"human", ru:"человек, человеческий", topic:"14. Future"},
+  {en:"to seem scary", ru:"казаться пугающим", topic:"14. Future"},
+  {en:"VR", ru:"виртуальная реальность", topic:"14. Future"},
+  {en:"glove", ru:"перчатка", topic:"14. Future"},
+  {en:"smart home", ru:"умный дом", topic:"14. Future"},
+  {en:"sci-fi", ru:"научная фантастика", topic:"14. Future"},
+  {en:"to have no idea", ru:"не иметь представления", topic:"14. Future"},
+  {en:"to change too fast", ru:"меняться слишком быстро", topic:"14. Future"},
+];
+
+// ===================== STATE =====================
+let currentTopic = "all";
+let filtered = [...VOCAB];
+let fcIndex = 0;
+let qzScore = 0, qzIndex = 0, qzList = [];
+let tpScore = 0, tpTotal = 0, tpCurrent = null;
+let mtSelected = null, mtFound = 0, mtErrors = 0, mtPairs = [];
+let rvScore = 0, rvIndex = 0, rvList = [];
+
+// ===================== HELPERS =====================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getFiltered() {
+  if (currentTopic === "all") return [...VOCAB];
+  return VOCAB.filter(v => v.topic === currentTopic);
+}
+
+function randomWrong(correctRu, count = 3) {
+  const others = filtered.filter(v => v.ru !== correctRu);
+  return shuffle(others).slice(0, count).map(v => v.ru);
+}
+
+function randomWrongEn(correctEn, count = 3) {
+  const others = filtered.filter(v => v.en !== correctEn);
+  return shuffle(others).slice(0, count).map(v => v.en);
+}
+
+// ===================== TOPIC FILTERS =====================
+function buildFilters() {
+  const topics = ["all", ...new Set(VOCAB.map(v => v.topic))];
+  const el = document.getElementById("topicFilters");
+  el.innerHTML = "";
+  topics.forEach(t => {
+    const btn = document.createElement("button");
+    btn.textContent = t === "all" ? "Все темы" : t;
+    if (t === currentTopic) btn.classList.add("active");
+    btn.onclick = () => {
+      currentTopic = t;
+      filtered = getFiltered();
+      document.querySelectorAll("#topicFilters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      resetAllGames();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function resetAllGames() {
+  fcIndex = 0;
+  showFlashcard();
+  startQuiz();
+  nextTyping();
+  newMatch();
+  startReverse();
+}
+
+// ===================== NAVIGATION =====================
+document.querySelectorAll(".nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(btn.dataset.screen).classList.add("active");
+  });
+});
+
+// ===================== FLASHCARDS =====================
+function showFlashcard() {
+  if (filtered.length === 0) return;
+  if (fcIndex >= filtered.length) fcIndex = 0;
+  const item = filtered[fcIndex];
+  document.getElementById("fcTopic").textContent = item.topic;
+  document.getElementById("fcEn").textContent = item.en;
+  const ruEl = document.getElementById("fcRu");
+  ruEl.textContent = item.ru;
+  ruEl.style.opacity = "0";
+  document.getElementById("fcCounter").textContent = fcIndex + 1;
+  document.getElementById("fcTotal").textContent = filtered.length;
+  document.getElementById("fcShow").textContent = "Показать перевод";
+}
+document.getElementById("fcShow").onclick = () => {
+  const ruEl = document.getElementById("fcRu");
+  if (ruEl.style.opacity === "0") {
+    ruEl.style.opacity = "1";
+    document.getElementById("fcShow").textContent = "Скрыть перевод";
+  } else {
+    ruEl.style.opacity = "0";
+    document.getElementById("fcShow").textContent = "Показать перевод";
+  }
+};
+document.getElementById("fcNext").onclick = () => {
+  fcIndex = (fcIndex + 1) % filtered.length;
+  showFlashcard();
+};
+
+// ===================== QUIZ =====================
+function startQuiz() {
+  qzList = shuffle(filtered);
+  qzIndex = 0;
+  qzScore = 0;
+  document.getElementById("qzScore").textContent = "0";
+  nextQuiz();
+}
+function nextQuiz() {
+  if (qzIndex >= qzList.length) {
+    document.getElementById("qzEn").textContent = "Квиз закончен!";
+    document.getElementById("qzOptions").innerHTML = "";
+    document.getElementById("qzFeedback").textContent = `Результат: ${qzScore} из ${qzList.length}`;
+    document.getElementById("qzNext").style.display = "none";
+    return;
+  }
+  const item = qzList[qzIndex];
+  document.getElementById("qzTopic").textContent = item.topic;
+  document.getElementById("qzEn").textContent = item.en;
+  document.getElementById("qzFeedback").textContent = "";
+  document.getElementById("qzNext").style.display = "none";
+  document.getElementById("qzCounter").textContent = qzIndex + 1;
+  document.getElementById("qzProgress").style.width = ((qzIndex / qzList.length) * 100) + "%";
+
+  const options = shuffle([item.ru, ...randomWrong(item.ru)]);
+  const optEl = document.getElementById("qzOptions");
+  optEl.innerHTML = "";
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => checkQuiz(b, opt === item.ru, item.ru);
+    optEl.appendChild(b);
+  });
+}
+function checkQuiz(btn, isCorrect, correct) {
+  const buttons = document.querySelectorAll("#qzOptions button");
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add("correct");
+  });
+  if (isCorrect) {
+    qzScore++;
+    document.getElementById("qzScore").textContent = qzScore;
+    document.getElementById("qzFeedback").textContent = "✓ Верно!";
+    document.getElementById("qzFeedback").className = "feedback ok";
+  } else {
+    btn.classList.add("wrong");
+    document.getElementById("qzFeedback").textContent = "✗ Неверно. Правильный ответ: " + correct;
+    document.getElementById("qzFeedback").className = "feedback bad";
+  }
+  document.getElementById("qzNext").style.display = "inline-block";
+}
+document.getElementById("qzNext").onclick = () => {
+  qzIndex++;
+  nextQuiz();
+};
+
+// ===================== TYPING =====================
+function nextTyping() {
+  if (filtered.length === 0) return;
+  tpCurrent = filtered[Math.floor(Math.random() * filtered.length)];
+  document.getElementById("tpTopic").textContent = tpCurrent.topic;
+  document.getElementById("tpEn").textContent = tpCurrent.en;
+  document.getElementById("tpInput").value = "";
+  document.getElementById("tpFeedback").textContent = "";
+  document.getElementById("tpInput").focus();
+}
+document.getElementById("tpCheck").onclick = () => {
+  const val = document.getElementById("tpInput").value.trim().toLowerCase();
+  const correct = tpCurrent.ru.toLowerCase();
+  // Accept if the typed answer is contained in the correct one or vice versa (to handle multiple meanings)
+  const ok = correct.includes(val) || val.includes(correct.split(",")[0].trim()) || val === correct;
+  tpTotal++;
+  if (ok && val.length > 1) {
+    tpScore++;
+    document.getElementById("tpFeedback").textContent = "✓ Отлично!";
+    document.getElementById("tpFeedback").className = "feedback ok";
+  } else {
+    document.getElementById("tpFeedback").textContent = "✗ Правильно: " + tpCurrent.ru;
+    document.getElementById("tpFeedback").className = "feedback bad";
+  }
+  document.getElementById("tpScore").textContent = tpScore;
+  document.getElementById("tpTotal").textContent = tpTotal;
+  setTimeout(nextTyping, 1400);
+};
+document.getElementById("tpSkip").onclick = nextTyping;
+document.getElementById("tpInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("tpCheck").click();
+});
+
+// ===================== MATCHING =====================
+function newMatch() {
+  mtFound = 0;
+  mtErrors = 0;
+  mtSelected = null;
+  document.getElementById("mtFound").textContent = "0";
+  document.getElementById("mtErrors").textContent = "0";
+  const pairs = shuffle(filtered).slice(0, 8);
+  mtPairs = pairs;
+  const enCol = document.getElementById("mtEn");
+  const ruCol = document.getElementById("mtRu");
+  enCol.innerHTML = "";
+  ruCol.innerHTML = "";
+
+  const enItems = shuffle(pairs);
+  const ruItems = shuffle(pairs);
+
+  enItems.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "match-item";
+    div.textContent = p.en;
+    div.dataset.id = p.en;
+    div.onclick = () => selectMatch(div, "en");
+    enCol.appendChild(div);
+  });
+  ruItems.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "match-item";
+    div.textContent = p.ru;
+    div.dataset.id = p.en; // link by english key
+    div.onclick = () => selectMatch(div, "ru");
+    ruCol.appendChild(div);
+  });
+}
+function selectMatch(el, side) {
+  if (el.classList.contains("matched")) return;
+  if (mtSelected && mtSelected.el === el) {
+    el.classList.remove("selected");
+    mtSelected = null;
+    return;
+  }
+  if (!mtSelected) {
+    el.classList.add("selected");
+    mtSelected = { el, side, id: el.dataset.id };
+    return;
+  }
+  // second selection
+  if (mtSelected.side === side) {
+    mtSelected.el.classList.remove("selected");
+    el.classList.add("selected");
+    mtSelected = { el, side, id: el.dataset.id };
+    return;
+  }
+  // check match
+  if (mtSelected.id === el.dataset.id) {
+    mtSelected.el.classList.add("matched");
+    el.classList.add("matched");
+    mtSelected.el.classList.remove("selected");
+    mtFound++;
+    document.getElementById("mtFound").textContent = mtFound;
+    mtSelected = null;
+    if (mtFound === 8) {
+      setTimeout(() => alert("Все пары найдены! 🎉"), 300);
+    }
+  } else {
+    el.classList.add("wrong-temp");
+    mtSelected.el.classList.add("wrong-temp");
+    mtErrors++;
+    document.getElementById("mtErrors").textContent = mtErrors;
+    const prev = mtSelected.el;
+    setTimeout(() => {
+      el.classList.remove("wrong-temp");
+      prev.classList.remove("wrong-temp", "selected");
+    }, 500);
+    mtSelected = null;
+  }
+}
+document.getElementById("mtNew").onclick = newMatch;
+
+// ===================== REVERSE (RU → EN) =====================
+function startReverse() {
+  rvList = shuffle(filtered);
+  rvIndex = 0;
+  rvScore = 0;
+  document.getElementById("rvScore").textContent = "0";
+  nextReverse();
+}
+function nextReverse() {
+  if (rvIndex >= rvList.length) {
+    document.getElementById("rvRu").textContent = "Готово!";
+    document.getElementById("rvOptions").innerHTML = "";
+    document.getElementById("rvFeedback").textContent = `Результат: ${rvScore} из ${rvList.length}`;
+    document.getElementById("rvNext").style.display = "none";
+    return;
+  }
+  const item = rvList[rvIndex];
+  document.getElementById("rvTopic").textContent = item.topic;
+  document.getElementById("rvRu").textContent = item.ru;
+  document.getElementById("rvFeedback").textContent = "";
+  document.getElementById("rvNext").style.display = "none";
+  document.getElementById("rvCounter").textContent = rvIndex + 1;
+
+  const options = shuffle([item.en, ...randomWrongEn(item.en)]);
+  const optEl = document.getElementById("rvOptions");
+  optEl.innerHTML = "";
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => checkReverse(b, opt === item.en, item.en);
+    optEl.appendChild(b);
+  });
+}
+function checkReverse(btn, isCorrect, correct) {
+  const buttons = document.querySelectorAll("#rvOptions button");
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add("correct");
+  });
+  if (isCorrect) {
+    rvScore++;
+    document.getElementById("rvScore").textContent = rvScore;
+    document.getElementById("rvFeedback").textContent = "✓ Верно!";
+    document.getElementById("rvFeedback").className = "feedback ok";
+  } else {
+    btn.classList.add("wrong");
+    document.getElementById("rvFeedback").textContent = "✗ Неверно. Правильно: " + correct;
+    document.getElementById("rvFeedback").className = "feedback bad";
+  }
+  document.getElementById("rvNext").style.display = "inline-block";
+}
+document.getElementById("rvNext").onclick = () => {
+  rvIndex++;
+  nextReverse();
+};
+
+// ===================== INIT =====================
+buildFilters();
+showFlashcard();
+startQuiz();
+nextTyping();
+newMatch();
+startReverse();
+</script>
+</body>
+</html>
